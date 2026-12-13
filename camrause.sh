@@ -1,44 +1,26 @@
 #!/usr/bin/env bash
+# 启动器：加载 ROS 2 环境并用带 ROS 模块的系统 Python 运行摄像头节点。
+# 用法：bash camrause.sh    （或 ./camrause.sh）
+
 set -e
 
-if ! python3 -c "import cv2" 2>/dev/null; then
-    echo "==> 喵呜～，我来帮你安装依赖喵~"
-    sudo apt update
-    sudo apt install -y python3-opencv v4l-utils
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# 1. 加载 ROS 2 环境（否则 import rclpy / sensor_msgs / cv_bridge 会失败）
+if [ -f /opt/ros/lyrical/setup.bash ]; then
+    # shellcheck disable=SC1091
+    source /opt/ros/lyrical/setup.bash
 else
-    echo "==> 依赖已存在喵～,跳过安装"
+    echo "[错误] 未找到 /opt/ros/lyrical/setup.bash，请确认 ROS 发行版名称" >&2
+    exit 1
 fi
-echo "==> 生成采集模块喵～ ~/camera_capture.py"
-cat > ~/camera_capture.py << 'PYEOF'
-import cv2
 
-def open_camera(index=0, width=1280, height=720):
-    cap = cv2.VideoCapture(index, cv2.CAP_V4L2)
-    return cap
-    
+# 2. 用系统 Python（已装 ROS 的 rclpy/cv_bridge 和 opencv），而不是默认的 3.13
+PY=/usr/bin/python3
+if [ ! -x "$PY" ]; then
+    echo "[错误] 未找到 $PY" >&2
+    exit 1
+fi
 
-def read_frame(cap):
-    ok, frame = cap.read()
-    
-    return frame
-
-def release(cap):
-    cap.release()
-
-if __name__ == "__main__":
-    cap = open_camera()
-    try:
-        while True:
-            frame = read_frame(cap)
-            cv2.putText(frame, "LOVE_FOREVER", (20, 40),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-            cv2.imshow("Camera", frame)
-            if cv2.waitKey(1) & 0xFF == ord('q'):
-                break
-    finally:
-        release(cap)
-        cv2.destroyAllWindows()
-PYEOF
-
-echo "==> 运行演示喵"
-python3 ~/camera_capture.py
+# 3. 运行真正的 Python 节点
+exec "$PY" "$SCRIPT_DIR/camrause.py" "$@"
