@@ -45,7 +45,7 @@ class CameraNode(Node):
         if not ok or frame is None:
             # 只在开头和每隔一段时间提示，避免刷屏
             if self.frame_count % 100 == 0:
-                self.get_logger().warning("读取帧失败，请检查摄像头是否被占用")
+                self.get_logger().warning("失败喵")
             self.frame_count += 1
             return
 
@@ -62,7 +62,7 @@ class CameraNode(Node):
         cv2.imshow("Camera", frame)
         self.frame_count += 1
         if cv2.waitKey(1) & 0xFF == ord("q"):
-            self.get_logger().info("收到 q，正在退出")
+            self.get_logger().info("收到 q 喵呜，正在退出")
             rclpy.shutdown()
 
 
@@ -72,10 +72,7 @@ def main():
     cap, index = open_camera(0)
     if cap is None:
         print(
-            "[错误] V4L2 打不开摄像头。请确认：\n"
-            "  1) 摄像头未被其他程序（如会议软件）占用\n"
-            "  2) 当前用户在 video 组：id -nG | grep video\n"
-            "  3) 在真实桌面终端执行 ls -l /dev/video* 看节点是否存在",
+            "[错误喵呜] ",
             file=sys.stderr,
         )
         rclpy.shutdown()
@@ -85,7 +82,7 @@ def main():
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
-        node.get_logger().info("收到 Ctrl+C，正在退出")
+        node.get_logger().info("收到 Ctrl+C，正在退出喵呜")
     finally:
         cap.release()
         cv2.destroyAllWindows()
